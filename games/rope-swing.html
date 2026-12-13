@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Rope Swing - Free Online Game | PlayPocket</title>
+<meta name="description" content="Rope Swing is a free swinging game. Release and grab ropes to swing as far as you can without falling into the lava.">
+<meta property="og:title" content="Rope Swing - Free Online Game | PlayPocket">
+<meta property="og:description" content="Rope Swing is a free swinging game. Release and grab ropes to swing as far as you can without falling into the lava.">
+<meta property="og:image" content="https://YOUR-SITE.pages.dev/thumbs/rope-swing.jpg">
+<link rel="canonical" href="https://YOUR-SITE.pages.dev/games/rope-swing.html">
+<link rel="stylesheet" href="../shared/arcade.css">
+<!-- ADSENSE: paste the AdSense verification code here (inside head) after your site is live -->
+</head>
+<body>
+<main id="game">
+<canvas id="c"></canvas>
+<div class="hud">
+  <div><div class="score" id="score">0</div><div class="best">Best: <span id="best">0</span></div></div>
+  <div class="btns">
+    <a class="btn" href="../index.html" aria-label="All games">&#8962;</a>
+    <button class="btn" id="musicBtn" aria-label="Toggle music">&#127925;</button>
+    <button class="btn" id="muteBtn" aria-label="Toggle sound effects">&#128266;</button>
+    <button class="btn" id="pauseBtn" aria-label="Pause">&#9208;</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="count" id="count"></div>
+<div class="overlay" id="startScreen">
+  <h1>Rope Swing</h1>
+  <p class="hint">Tap to let go, then tap again to grab the next anchor.<br>Do not fall in the lava!</p>
+  <div class="diff" id="diff"><button data-d="easy">Easy</button><button data-d="normal" class="on">Normal</button><button data-d="hard">Hard</button></div>
+  <button class="big" id="startBtn">Play</button>
+</div>
+<div class="overlay hidden" id="pauseScreen">
+  <h1>Paused</h1>
+  <button class="big" id="resumeBtn">Resume</button>
+  <button class="big ghost" id="quitBtn">Main menu</button>
+</div>
+<div class="overlay hidden" id="overScreen">
+  <h1>Game Over</h1>
+  <p style="font-size:24px">Score: <b id="finalScore">0</b></p>
+  <p class="msg" id="scoreMsg"></p>
+  <p class="hint" id="newBest"></p>
+  <button class="big" id="restartBtn">Play again</button>
+  <button class="big ghost" id="menuBtn">Main menu</button>
+</div>
+<a class="scrollhint" id="scrollHint" href="#howto">&#9660; How to play</a>
+</main>
+
+<div class="adslot"><!-- AD SPACE: paste your AdSense ad unit code here after approval -->Advertisement</div>
+
+<article id="howto">
+  <h2>Rope Swing - Free Online Game</h2>
+  <p>Rope Swing is a physics arcade game about momentum. Swing from anchor to anchor like a pendulum, let go at just the right moment, and grab the next rope to keep going. Distance is your score.</p>
+  <h2>How to play</h2>
+  <ul><li>You start swinging on a rope. Tap, click or press <b>Space</b> to let go.</li><li>While flying, tap again to grab the highlighted anchor that is in reach.</li><li>Your speed carries over when you grab a new rope.</li><li>Your score is the distance you travel.</li><li>Falling into the lava ends the game.</li></ul>
+  <h2>Tips to get a high score</h2>
+  <ul><li>Let go while you are swinging upward and forward for the longest jumps.</li><li>The ringed anchor is the one you will grab.</li><li>If you tap a little early, the game remembers it for a moment.</li></ul>
+  <h2>More free games</h2>
+  <div class="more"><a href="stack-tower.html">Stack Tower</a><a href="color-gate.html">Color Gate</a><a href="memory-flash.html">Memory Flash</a><a href="orbit-jump.html">Orbit Jump</a><a href="shape-sort.html">Shape Sort</a><a href="number-rush.html">Number Rush</a><a href="dodge-grid.html">Dodge Grid</a><a href="bubble-chain.html">Bubble Chain</a><a href="lane-runner.html">Lane Runner</a></div>
+</article>
+<div class="foot"><a href="../index.html">All games</a><a href="../about.html">About Us</a><a href="../contact.html">Contact Us</a><a href="../privacy.html">Privacy Policy</a><a href="../terms.html">Terms</a><p>&copy; 2026 PlayPocket. All games are original.</p></div>
+<script src="../shared/arcade.js"></script>
+<script src="rope-swing.js"></script>
+</body>
+</html>

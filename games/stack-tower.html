@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Stack Tower - Free Online Game | PlayPocket</title>
+<meta name="description" content="Stack Tower is a free block stacking game. Tap to drop sliding blocks and build the tallest tower you can, on phone or computer.">
+<link rel="canonical" href="https://YOUR-SITE.pages.dev/games/stack-tower.html">
+<meta property="og:image" content="https://YOUR-SITE.pages.dev/thumbs/stack-tower.jpg">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#0f1226;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+#game{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.more{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.more a{background:rgba(255,255,255,.1);padding:6px 14px;border-radius:999px;text-decoration:none;color:#fff;font-size:14px}
+.adslot{max-width:728px;margin:16px auto;min-height:90px;border:1px dashed rgba(255,255,255,.18);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.45}
+.foot{text-align:center;padding:26px 20px 40px;font-size:14px;opacity:.75}.foot a{margin:0 8px;color:#fff;text-decoration:none}.foot p{margin-top:10px;font-size:12px;opacity:.7}
+.hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px;pointer-events:none}
+.score{font-size:42px;font-weight:800;line-height:1;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.best{font-size:14px;opacity:.8;margin-top:4px}
+.btns{display:flex;gap:8px;pointer-events:auto}
+.btn{background:rgba(255,255,255,.15);border:none;color:#fff;width:44px;height:44px;border-radius:12px;font-size:18px;cursor:pointer}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(10,12,30,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);text-align:center;padding:24px;transition:opacity .25s}
+.overlay.hidden{opacity:0;pointer-events:none}
+.overlay>*{transition:transform .35s cubic-bezier(.2,.9,.3,1.3)}
+.overlay.hidden>*{transform:translateY(20px) scale(.95)}
+.count{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font-size:110px;font-weight:900;pointer-events:none;opacity:0;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+.count.go{animation:pop .8s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(2)}25%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.7)}}
+.msg{font-size:20px;font-weight:700;color:#ffe66b}
+.scrollhint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:13px;opacity:.6;pointer-events:none}
+article{max-width:720px;margin:0 auto;padding:40px 20px 60px;line-height:1.7;color:#dfe3ff}
+article h2{color:#fff;font-size:24px;margin:28px 0 10px}
+article h2:first-child{margin-top:0}
+article ul{padding-left:22px}
+article li{margin:6px 0}
+footer{text-align:center;padding:20px;opacity:.5;font-size:13px}
+h1{font-size:46px;letter-spacing:1px}
+.big{background:linear-gradient(135deg,#ff6b6b,#ffb86b);border:none;color:#fff;font-size:20px;font-weight:700;padding:14px 44px;border-radius:999px;cursor:pointer;box-shadow:0 6px 20px rgba(255,107,107,.4);min-width:200px}
+.big.ghost{background:rgba(255,255,255,.15);box-shadow:none}
+.hint{opacity:.8;font-size:15px;line-height:1.5}
+.diff{display:flex;gap:8px}
+.diff button{background:rgba(255,255,255,.12);border:2px solid transparent;color:#fff;padding:8px 16px;border-radius:10px;cursor:pointer;font-size:15px}
+.diff button.on{border-color:#ffb86b;background:rgba(255,184,107,.22)}
+.perfect{position:absolute;top:32%;left:50%;transform:translate(-50%,-50%);font-size:30px;font-weight:800;color:#ffe66b;opacity:0;pointer-events:none;transition:opacity .2s,transform .5s;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.perfect.show{opacity:1;transform:translate(-50%,-90%)}
+</style>
+</head>
+<body>
+<main id="game">
+<canvas id="c"></canvas>
+
+<div class="hud">
+  <div><div class="score" id="score">0</div><div class="best">Best: <span id="best">0</span></div></div>
+  <div class="btns">
+    <a class="btn" href="../index.html" aria-label="All games">&#8962;</a>
+    <button class="btn" id="musicBtn" aria-label="Toggle music">🎵</button>
+    <button class="btn" id="muteBtn" aria-label="Toggle sound effects">🔊</button>
+    <button class="btn" id="pauseBtn" aria-label="Pause">⏸</button>
+  </div>
+</div>
+<div class="perfect" id="perfect">PERFECT!</div>
+<div class="count" id="count"></div>
+
+<div class="overlay" id="startScreen">
+  <h1>Stack Tower</h1>
+  <p class="hint">Tap, click or press <b>Space</b> to drop the block.<br>Line it up perfectly to keep your tower wide!</p>
+  <div class="diff" id="diff">
+    <button data-d="easy">Easy</button>
+    <button data-d="normal" class="on">Normal</button>
+    <button data-d="hard">Hard</button>
+  </div>
+  <button class="big" id="startBtn">Play</button>
+</div>
+
+<div class="overlay hidden" id="pauseScreen">
+  <h1>Paused</h1>
+  <button class="big" id="resumeBtn">Resume</button>
+  <button class="big ghost" id="quitBtn">Main menu</button>
+</div>
+
+<div class="overlay hidden" id="overScreen">
+  <h1>Game Over</h1>
+  <p style="font-size:24px">Score: <b id="finalScore">0</b></p>
+  <p class="msg" id="scoreMsg"></p>
+  <p class="hint" id="newBest"></p>
+  <button class="big" id="restartBtn">Play again</button>
+  <button class="big ghost" id="menuBtn">Main menu</button>
+</div>
+<a class="scrollhint" id="scrollHint" href="#howto" style="color:#fff;text-decoration:none">▼ How to play</a>
+</main>
+
+<div class="adslot"><!-- AD SPACE: paste your AdSense ad unit code here after approval -->Advertisement</div>
+
+<article id="howto">
+  <h2>Stack Tower – Free Online Stacking Game</h2>
+  <p>Stack Tower is a simple but addictive block stacking game you can play free in your browser on phone or computer. Drop each sliding block on top of the tower and try to build as high as you can.</p>
+  <h2>How to play</h2>
+  <ul>
+    <li>Tap the screen, click, or press <b>Space</b> to drop the moving block.</li>
+    <li>Any part of the block that hangs over the edge is cut off, so your tower gets narrower.</li>
+    <li>Line a block up exactly to get a <b>PERFECT</b> drop and bonus points.</li>
+    <li>Three perfect drops in a row make your block grow wider again.</li>
+    <li>The game ends when you miss the tower completely.</li>
+  </ul>
+  <h2>Tips to get a high score</h2>
+  <ul>
+    <li>Watch the block's edge, not its center.</li>
+    <li>Start on Easy to learn the timing, then try Normal and Hard.</li>
+    <li>Stay calm as the speed increases; rushing causes misses.</li>
+  </ul>
+  <h2>Controls</h2>
+  <ul>
+    <li><b>Tap / Click / Space</b> – drop block</li>
+    <li><b>P or Esc</b> – pause</li>
+    <li><b>M</b> – sound effects on/off</li>
+  </ul>
+  <h2>More free games</h2>
+  <div class="more"><a href="color-gate.html">Color Gate</a><a href="memory-flash.html">Memory Flash</a><a href="orbit-jump.html">Orbit Jump</a><a href="shape-sort.html">Shape Sort</a><a href="number-rush.html">Number Rush</a><a href="dodge-grid.html">Dodge Grid</a><a href="rope-swing.html">Rope Swing</a><a href="bubble-chain.html">Bubble Chain</a><a href="lane-runner.html">Lane Runner</a></div>
+</article>
+<div class="foot"><a href="../index.html">All games</a><a href="../about.html">About Us</a><a href="../contact.html">Contact Us</a><a href="../privacy.html">Privacy Policy</a><a href="../terms.html">Terms</a><p>&copy; 2026 PlayPocket. All games are original.</p></div>
+
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W, H;
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const r = cv.getBoundingClientRect(); W = r.width || innerWidth; H = r.height || innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+addEventListener('resize', resize); resize();
+
+const DIFF = {
+  easy:   { speed: 2.2, inc: 0.05, perfect: 9 },
+  normal: { speed: 3.0, inc: 0.08, perfect: 6 },
+  hard:   { speed: 4.0, inc: 0.12, perfect: 4 }
+};
+const BLOCK_H = 34;
+let diff = 'normal', state = 'menu';
+let blocks, current, debris, score, combo, camY, hueBase, last = 0;
+
+let best = 0, muted = false, musicOn = true, particles = [], countTimer;
+try { best = +localStorage.getItem('stackTowerBest') || 0; muted = localStorage.getItem('stackTowerMuted') === '1'; musicOn = localStorage.getItem('stackTowerMusic') !== '0'; } catch (e) {}
+
+const $ = id => document.getElementById(id);
+const show = id => $(id).classList.remove('hidden');
+const hide = id => $(id).classList.add('hidden');
+
+/* ---------- Sound (generated, no files needed) ---------- */
+let actx;
+function audio() {
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function beep(freq, dur, type = 'sine', vol = 0.15) {
+  if (muted) return;
+  try {
+    audio();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + dur);
+  } catch (e) {}
+}
+function updateMuteBtn() { $('muteBtn').textContent = muted ? '🔇' : '🔊'; $('musicBtn').style.opacity = musicOn ? 1 : .4; }
+
+/* ---------- Background music (generated) ---------- */
+const MELODY = [262, 330, 392, 330, 294, 349, 440, 349, 262, 330, 392, 523, 392, 330, 294, 330];
+let musicStep = 0, nextNote = 0;
+function musicTick() {
+  if (!musicOn || state !== 'play' || !actx) return;
+  const a = actx;
+  if (nextNote < a.currentTime) nextNote = a.currentTime + 0.05;
+  while (nextNote < a.currentTime + 0.3) {
+    const f = MELODY[musicStep % MELODY.length];
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = 'triangle'; o.frequency.value = f / 2;
+    g.gain.setValueAtTime(0.0001, nextNote);
+    g.gain.exponentialRampToValueAtTime(0.04, nextNote + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, nextNote + 0.24);
+    o.connect(g); g.connect(a.destination);
+    o.start(nextNote); o.stop(nextNote + 0.26);
+    musicStep++; nextNote += 0.26;
+  }
+}
+setInterval(musicTick, 100);
+
+/* ---------- Game logic ---------- */
+const baseWidth = () => Math.min(W * 0.6, 320);
+const color = i => `hsl(${(hueBase + i * 7) % 360},75%,60%)`;
+const screenY = i => H * 0.72 - i * BLOCK_H + camY;
+
+function reset() {
+  hueBase = Math.random() * 360;
+  const w = baseWidth();
+  blocks = [{ x: (W - w) / 2, w }];
+  debris = []; score = 0; combo = 0; camY = 0;
+  spawn(); updateHud();
+}
+
+function spawn() {
+  const top = blocks[blocks.length - 1], d = DIFF[diff];
+  const fromLeft = blocks.length % 2 === 0;
+  current = {
+    x: fromLeft ? 0 : W - top.w, w: top.w, i: blocks.length,
+    dir: fromLeft ? 1 : -1,
+    speed: Math.min(d.speed + score * d.inc, 12)
+  };
+}
+
+function drop() {
+  const top = blocks[blocks.length - 1], c = current, d = DIFF[diff];
+  let dx = c.x - top.x;
+
+  if (Math.abs(dx) <= d.perfect) {
+    // Perfect placement: snap, combo bonus, slowly regrow
+    c.x = top.x; combo++;
+    score += 1;
+    if (combo >= 3 && c.w < baseWidth()) { const grow = Math.min(10, baseWidth() - c.w); c.w += grow; c.x -= grow / 2; }
+    flashPerfect();
+    burst(c.x + c.w / 2, c.i, color(c.i));
+    beep(440 + combo * 70, 0.15, 'triangle');
+  } else {
+    combo = 0;
+    const overlap = c.w - Math.abs(dx);
+    if (overlap <= 0) { // missed completely
+      debris.push({ x: c.x, w: c.w, i: c.i, dy: 0, vy: 0, vx: c.dir * 2, col: color(c.i) });
+      return gameOver();
+    }
+    const cutX = dx > 0 ? top.x + top.w : c.x;
+    debris.push({ x: cutX, w: Math.abs(dx), i: c.i, dy: 0, vy: 0, vx: dx > 0 ? 2 : -2, col: color(c.i) });
+    c.x = dx > 0 ? c.x : top.x;
+    c.w = overlap;
+    beep(320, 0.08, 'square', 0.07);
+  }
+  score++;
+  blocks.push({ x: c.x, w: c.w });
+  updateHud();
+  spawn();
+}
+
+function gameOver() {
+  state = 'over';
+  beep(160, 0.5, 'sawtooth', 0.12);
+  let isNew = false;
+  if (score > best) { best = score; isNew = true; try { localStorage.setItem('stackTowerBest', best); } catch (e) {} }
+  $('finalScore').textContent = score;
+  $('scoreMsg').textContent = score >= 25 ? 'Tower master!' : score >= 10 ? 'Great stacking!' : 'Nice try!';
+  $('newBest').textContent = isNew && score > 0 ? '🏆 New best score!' : 'Best: ' + best;
+  updateHud();
+  setTimeout(() => show('overScreen'), 700);
+}
+
+function updateHud() { $('score').textContent = score; $('best').textContent = best; }
+
+function burst(x, i, col) {
+  for (let n = 0; n < 18; n++) {
+    const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 4;
+    particles.push({ x, i, y: 0, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, life: 1, col });
+  }
+}
+
+function flashPerfect() {
+  const p = $('perfect');
+  p.textContent = combo > 1 ? `PERFECT x${combo}!` : 'PERFECT!';
+  p.classList.add('show');
+  clearTimeout(flashPerfect.t);
+  flashPerfect.t = setTimeout(() => p.classList.remove('show'), 450);
+}
+
+function startGame() {
+  hide('startScreen'); hide('overScreen'); hide('pauseScreen');
+  try { audio(); } catch (e) {}
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  reset(); state = 'countdown';
+  let n = 3;
+  const el = $('count');
+  const tick = () => {
+    if (state !== 'countdown') return;
+    el.classList.remove('go'); void el.offsetWidth;
+    if (n > 0) { el.textContent = n; el.classList.add('go'); beep(500, 0.12, 'triangle'); n--; countTimer = setTimeout(tick, 700); }
+    else { el.textContent = 'GO!'; el.classList.add('go'); beep(880, 0.2, 'triangle'); state = 'play'; }
+  };
+  clearTimeout(countTimer); tick();
+}
+function pause() { if (state === 'play') { state = 'paused'; show('pauseScreen'); } }
+function resume() { if (state === 'paused') { hide('pauseScreen'); state = 'play'; } }
+function toMenu() { clearTimeout(countTimer); hide('pauseScreen'); hide('overScreen'); reset(); state = 'menu'; show('startScreen'); }
+
+/* ---------- Loop & drawing ---------- */
+function loop(t) {
+  const dt = Math.min(50, t - (last || t)); last = t;
+  const k = dt / 16.67;
+
+  if (state === 'play') {
+    const c = current;
+    c.x += c.dir * c.speed * k;
+    if (c.x <= 0) { c.x = 0; c.dir = 1; }
+    else if (c.x + c.w >= W) { c.x = W - c.w; c.dir = -1; }
+  }
+  if (state !== 'paused') {
+    for (const p of debris) { p.vy += 0.5 * k; p.dy += p.vy * k; p.x += p.vx * k; }
+    debris = debris.filter(p => screenY(p.i) + p.dy < H + 100);
+    for (const p of particles) { p.vy += 0.2 * k; p.x += p.vx * k; p.y += p.vy * k; p.life -= 0.025 * k; }
+    particles = particles.filter(p => p.life > 0);
+    const target = Math.max(0, (blocks.length - 6) * BLOCK_H);
+    camY += (target - camY) * 0.1 * k;
+  }
+  draw();
+  $('scrollHint').style.opacity = (state === 'menu' || state === 'over') ? '' : 0;
+  requestAnimationFrame(loop);
+}
+
+function rect(x, y, w, h, col) {
+  ctx.fillStyle = col; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x, y, w, 4);
+  ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(x, y + h - 4, w, 4);
+}
+
+function draw() {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, `hsl(${(hueBase + blocks.length * 3) % 360},45%,18%)`);
+  g.addColorStop(1, '#0f1226');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  blocks.forEach((b, i) => {
+    const y = screenY(i);
+    if (y > H || y < -BLOCK_H) return;
+    rect(b.x, y, b.w, i === 0 ? H - y : BLOCK_H, color(i));
+  });
+  if (state === 'play' || state === 'paused') rect(current.x, screenY(current.i), current.w, BLOCK_H, color(current.i));
+  for (const p of debris) rect(p.x, screenY(p.i) + p.dy, p.w, BLOCK_H, p.col);
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.col;
+    ctx.fillRect(p.x - 3, screenY(p.i) + p.y - 3, 6, 6);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- Controls ---------- */
+cv.addEventListener('pointerdown', e => { e.preventDefault(); if (state === 'play') drop(); });
+addEventListener('keydown', e => {
+  if (window.scrollY > H / 2) return;
+  if (e.code === 'Space' || e.code === 'Enter') {
+    e.preventDefault();
+    if (state === 'play') drop();
+    else if (state === 'menu' || (state === 'over' && !$('overScreen').classList.contains('hidden'))) startGame();
+    else if (state === 'paused') resume();
+  } else if (e.code === 'KeyP' || e.code === 'Escape') {
+    state === 'play' ? pause() : resume();
+  } else if (e.code === 'KeyM') {
+    $('muteBtn').click();
+  }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+$('startBtn').onclick = startGame;
+$('restartBtn').onclick = startGame;
+$('resumeBtn').onclick = resume;
+$('quitBtn').onclick = toMenu;
+$('menuBtn').onclick = toMenu;
+$('pauseBtn').onclick = () => state === 'play' ? pause() : resume();
+$('musicBtn').onclick = () => {
+  musicOn = !musicOn; updateMuteBtn();
+  try { audio(); localStorage.setItem('stackTowerMusic', musicOn ? '1' : '0'); } catch (e) {}
+};
+$('muteBtn').onclick = () => {
+  muted = !muted; updateMuteBtn();
+  try { localStorage.setItem('stackTowerMuted', muted ? '1' : '0'); } catch (e) {}
+};
+document.querySelectorAll('#diff button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#diff button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); diff = b.dataset.d;
+});
+
+updateMuteBtn(); reset(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
