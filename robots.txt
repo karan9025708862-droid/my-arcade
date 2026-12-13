@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://YOUR-SITE.pages.dev/sitemap.xml
+Sitemap: https://my-arcade.karan-9025708862.workers.dev/sitemap.xml
