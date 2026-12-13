@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlayPocket - Free Online Mini Games (No Download)</title>
+<meta name="description" content="Play free online mini games on PlayPocket: stacking, memory, puzzle, reflex and arcade games that work on phone and computer. No download, no sign-up.">
+<meta property="og:title" content="PlayPocket - Free Online Mini Games">
+<meta property="og:description" content="Free browser mini games for phone and computer. No download, no sign-up.">
+<meta property="og:image" content="https://YOUR-SITE.pages.dev/thumbs/stack-tower.jpg">
+<link rel="canonical" href="https://YOUR-SITE.pages.dev/">
+<link rel="stylesheet" href="shared/arcade.css">
+<!-- ADSENSE: paste the AdSense verification code here (inside head) after your site is live -->
+</head>
+<body>
+<header class="site-head">
+  <a class="logo" href="index.html">Play<span>Pocket</span></a>
+  <nav class="nav"><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a></nav>
+</header>
+<section class="hero">
+  <h1>Free Mini Games</h1>
+  <p>Quick games for phone and computer. No download, no sign-up. Pick one and play in a second.</p>
+  <input class="search" id="q" type="search" placeholder="Search games..." aria-label="Search games">
+  <div class="chips" id="chips"><button class="chip on" data-cat="All">All</button><button class="chip" data-cat="Arcade">Arcade</button><button class="chip" data-cat="Brain">Brain</button><button class="chip" data-cat="Puzzle">Puzzle</button><button class="chip" data-cat="Skill">Skill</button></div>
+</section>
+<div class="adslot"><!-- AD SPACE: paste your AdSense ad unit code here after approval -->Advertisement</div>
+<section class="grid" id="grid"><a class="card" href="games/stack-tower.html" data-cat="Skill" data-name="stack tower skill"><img src="thumbs/stack-tower.jpg" alt="Stack Tower game preview" loading="lazy" width="360" height="360"><div class="meta"><h3>Stack Tower</h3><div class="tag">Skill</div><span class="playbtn">Play Now</span></div></a><a class="card" href="games/color-gate.html" data-cat="Skill" data-name="color gate skill"><img src="thumbs/color-gate.jpg" alt="Color Gate game preview" loading="lazy" width="360" height="360"><div class="meta"><h3>Color Gate</h3><div class="tag">Skill</div><span class="playbtn">Play Now</span></div></a><a class="card" href="games/memory-flash.html" data-cat="Brain" data-name="memory flash brain"><img src="thumbs/memory-flash.jpg" alt="Memory Flash game preview" loading="lazy" width="360" height="360"><div class="meta"><h3>Memory Flash</h3><div class="tag">Brain</div><span class="playbtn">Play Now</span></div></a><a class="card" href="games/orbit-jump.html" data-cat="Arcade" data-name="orbit jump arcade"><img src="thumbs/orbit-jump.jpg" alt="Orbit Jump game preview" loading="lazy" width="360" height="360"><div class="meta"><h3>Orbit Jump</h3><div class="tag">Arcade</div><span class="playbtn">Play Now</span></div></a><a class="card" href="games/shape-sort.html" data-cat="Brain" data-name="shape sort brain"><img src="thumbs/shape-sort.jpg" alt="Shape Sort game preview" loading="lazy" width="360" height="360"><div class="meta"><h3>Shape Sort</h3><div class="tag">Brain</div><span class="playbtn">Play Now</span></div></a><a class="card" href="games/number-rush.html" data-cat="Puzzle" data-name="number rush puzzle"><img src="thumbs/number-rush.jpg" alt="Number Rush game preview" loading="lazy" width="360" height="360"><div class="meta"><h3>Number Rush</h3><div class="tag">Puzzle</div><span class="playbtn">Play Now</span></div></a><a class="card" href="games/dodge-grid.html" data-cat="Arcade" data-name="dodge grid arcade"><img src="thumbs/dodge-grid.jpg" alt="Dodge Grid game preview" loading="lazy" width="360" height="360"><div class="meta"><h3>Dodge Grid</h3><div class="tag">Arcade</div><span class="playbtn">Play Now</span></div></a><a class="card" href="games/rope-swing.html" data-cat="Arcade" data-name="rope swing arcade"><img src="thumbs/rope-swing.jpg" alt="Rope Swing game preview" loading="lazy" width="360" height="360"><div class="meta"><h3>Rope Swing</h3><div class="tag">Arcade</div><span class="playbtn">Play Now</span></div></a><a class="card" href="games/bubble-chain.html" data-cat="Puzzle" data-name="bubble chain puzzle"><img src="thumbs/bubble-chain.jpg" alt="Bubble Chain game preview" loading="lazy" width="360" height="360"><div class="meta"><h3>Bubble Chain</h3><div class="tag">Puzzle</div><span class="playbtn">Play Now</span></div></a><a class="card" href="games/lane-runner.html" data-cat="Arcade" data-name="lane runner arcade"><img src="thumbs/lane-runner.jpg" alt="Lane Runner game preview" loading="lazy" width="360" height="360"><div class="meta"><h3>Lane Runner</h3><div class="tag">Arcade</div><span class="playbtn">Play Now</span></div></a></section>
+<p class="empty" id="empty">No games found. Try another word.</p>
+<div class="adslot"><!-- AD SPACE 2 -->Advertisement</div>
+<section class="seo">
+  <h2>Play free games online</h2>
+  <p>PlayPocket is a growing collection of original browser games that load in seconds and work on any phone, tablet or computer. Every game has simple controls, short rounds and a best score that is saved on your device, so you can always try to beat yourself.</p>
+  <h2>Games for every mood</h2>
+  <p>Test your reflexes with Color Gate and Lane Runner, train your memory with Memory Flash, solve quick puzzles in Number Rush and Bubble Chain, or build the highest tower you can in Stack Tower. New games are added regularly.</p>
+</section>
+<div class="foot"><a href="index.html">All games</a><a href="about.html">About Us</a><a href="contact.html">Contact Us</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a><p>&copy; 2026 PlayPocket. All games are original.</p></div>
+<script>
+const cards=[...document.querySelectorAll('.card')],q=document.getElementById('q'),chips=[...document.querySelectorAll('.chip')];
+let cat='All';
+function filter(){const t=q.value.trim().toLowerCase();let n=0;cards.forEach(c=>{const ok=(cat==='All'||c.dataset.cat===cat)&&c.dataset.name.includes(t);c.style.display=ok?'':'none';if(ok)n++;});document.getElementById('empty').style.display=n?'none':'block';}
+q.addEventListener('input',filter);
+chips.forEach(b=>b.onclick=()=>{chips.forEach(x=>x.classList.remove('on'));b.classList.add('on');cat=b.dataset.cat;filter();});
+</script>
+</body>
+</html>
